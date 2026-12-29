@@ -97,6 +97,7 @@ const patentDocuments = [
     textKey: 'grail_text',
     preview: '/demo/previews/publication-record.svg',
     source: 'https://doi.org/10.18653/2026.wasp-1.11',
+    additionalLinks: ['https://aclanthology.org/2026.wasp-1.11/'],
     external: true,
   },
 ];
@@ -248,11 +249,11 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
   const copyUrl = document.verificationUrl || new URL(document.source, window.location.origin).href;
   const isExternalLink = document.textKey === 'publication_link' || document.kind === 'DOI' ||
     (document.cultural && document.verificationUrl);
-  const activateSource = () => isExternalLink
-    ? window.open(copyUrl, '_blank', 'noopener,noreferrer')
-    : onCopy(copyUrl);
+  const sourceUrls = [copyUrl, ...(document.additionalLinks ?? [])];
+  const activateSource = (url) => isExternalLink
+    ? window.open(url, '_blank', 'noopener,noreferrer')
+    : onCopy(url);
   const showFullUrl = document.id.startsWith('nasa-open-science') || document.kind === 'DOI';
-  const copyUrlLabel = showFullUrl || copyUrl.length <= 58 ? copyUrl : `${copyUrl.slice(0, 56)}..`;
 
   const open = () => {
     if (document.external) {
@@ -269,31 +270,32 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
       dividers
       chevronMaterial={false}
       className="document-list-item cursor-pointer"
-      innerClassName={document.cultural ? "min-w-0" : undefined}
+      innerClassName={document.cultural || showFullUrl ? "min-w-0" : undefined}
       title={title}
       subtitle={subtitle}
       text={text}
-      footer={
+      footer={sourceUrls.map((url) => (
         <span
+          key={url}
           role={isExternalLink ? 'link' : 'button'}
           tabIndex={0}
           className={`document-source${showFullUrl ? ' document-source-full' : ''}`}
-          title={copyUrl}
+          title={url}
           onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
-            activateSource();
+            activateSource(url);
           }}
           onKeyDown={(event) => {
             if (event.key !== 'Enter' && event.key !== ' ') return;
             event.preventDefault();
             event.stopPropagation();
-            activateSource();
+            activateSource(url);
           }}
         >
-          {copyUrlLabel}
+          {showFullUrl || url.length <= 58 ? url : `${url.slice(0, 56)}..`}
         </span>
-      }
+      ))}
       media={
         <span
           role="button"
