@@ -103,7 +103,7 @@ button { font: inherit; }
   background: white;
   box-shadow: 0 1px 5px rgba(0, 0, 0, 0.18);
 }
-.cultural-list .line-clamp-2 { display: block; overflow: visible; -webkit-line-clamp: unset; }
+.cultural-list .line-clamp-2, .document-list-item:has(.document-source-full) .line-clamp-2 { display: block; overflow: visible; -webkit-line-clamp: unset; }
 .cultural-list .document-list-item { overflow-wrap: anywhere; }
 .document-source[role="link"] { cursor: pointer; }
 
