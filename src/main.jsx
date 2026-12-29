@@ -96,8 +96,8 @@ const patentDocuments = [
     subtitle: 'Egor Fedosov · WASP 2026 · ACL Anthology',
     textKey: 'grail_text',
     preview: '/demo/previews/publication-record.svg',
-    source: 'https://doi.org/10.18653/2026.wasp-1.11',
-    additionalLinks: ['https://aclanthology.org/2026.wasp-1.11/'],
+    doiUrl: 'https://doi.org/10.18653/2026.wasp-1.11',
+    source: 'https://aclanthology.org/2026.wasp-1.11/',
     external: true,
   },
 ];
@@ -249,8 +249,9 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
   const copyUrl = document.verificationUrl || new URL(document.source, window.location.origin).href;
   const isExternalLink = document.textKey === 'publication_link' || document.kind === 'DOI' ||
     (document.cultural && document.verificationUrl);
-  const sourceUrls = [copyUrl, ...(document.additionalLinks ?? [])];
-  const activateSource = (url) => isExternalLink
+  const sourceUrls = document.doiUrl ? [document.doiUrl, copyUrl] : [copyUrl];
+  const opensLink = (url) => isExternalLink && url !== document.doiUrl;
+  const activateSource = (url) => opensLink(url)
     ? window.open(url, '_blank', 'noopener,noreferrer')
     : onCopy(url);
   const showFullUrl = document.id.startsWith('nasa-open-science') || document.kind === 'DOI';
@@ -277,10 +278,10 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
       footer={sourceUrls.map((url) => (
         <span
           key={url}
-          role={isExternalLink ? 'link' : 'button'}
+          role={opensLink(url) ? 'link' : 'button'}
           tabIndex={0}
           className={`document-source${showFullUrl ? ' document-source-full' : ''}`}
-          title={url}
+          title={url === document.doiUrl ? t('copy_doi') : url}
           onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -294,6 +295,12 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
           }}
         >
           {showFullUrl || url.length <= 58 ? url : `${url.slice(0, 56)}..`}
+          {url === document.doiUrl && (
+            <span className="doi-copy-label">
+              <CopyIcon />
+              {t('copy_doi')}
+            </span>
+          )}
         </span>
       ))}
       media={
