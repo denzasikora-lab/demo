@@ -98,7 +98,7 @@ const patentDocuments = [
     textKey: 'grail_text',
     preview: '/demo/previews/publication-record.svg',
     doiUrl: 'https://doi.org/10.18653/2026.wasp-1.11',
-    source: 'https://aclanthology.org/2026.wasp-1.11/',
+    source: 'https://ui.adsabs.harvard.edu/WIESP/2026/accepted_submissions/',
     external: true,
   },
 ];
