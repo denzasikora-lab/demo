@@ -12,6 +12,7 @@ export default defineConfig({
         home: resolve(import.meta.dirname, 'index.html'),
         patent: resolve(import.meta.dirname, 'patent/index.html'),
         cert: resolve(import.meta.dirname, 'cert/index.html'),
+        cultural: resolve(import.meta.dirname, 'cultural/index.html'),
       },
     },
   },

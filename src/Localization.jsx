@@ -1,6 +1,17 @@
 export const l_ = {
   nav_patent: { en: 'Patent', ru: 'Патент', es: 'Patente', fr: 'Brevet', zh: '专利', ar: 'براءة الاختراع' },
   nav_certificates: { en: 'Certificates', ru: 'Сертификаты', es: 'Certificados', fr: 'Certificats', zh: '证书', ar: 'الشهادات' },
+  nav_cultural: { en: 'Cultural', ru: 'Культура', es: 'Cultura', fr: 'Culture', zh: '文化', ar: 'الثقافة' },
+  cultural_title: { en: 'Languages, culture and volunteering', ru: 'Языки, культура и волонтерство', es: 'Idiomas, cultura y voluntariado', fr: 'Langues, culture et bénévolat', zh: '语言、文化与志愿服务', ar: 'اللغات والثقافة والتطوع' },
+  cultural_eyebrow: { en: 'Egor Fedosov', ru: 'Егор Федосов', es: 'Egor Fedosov', fr: 'Egor Fedosov', zh: 'Egor Fedosov', ar: 'Egor Fedosov' },
+  cultural_description: {
+    en: 'English and Spanish qualifications, volunteer work in Yekaterinburg and international programmes',
+    ru: 'Английский и испанский языки, волонтерство в Екатеринбурге и международные программы',
+    es: 'Certificados de inglés y español, voluntariado en Ekaterimburgo, programas internacionales y cursos de cultura',
+    fr: 'Certificats d’anglais et d’espagnol, bénévolat à Ekaterinbourg, programmes internationaux et cours de culture',
+    zh: '英语和西班牙语证书、叶卡捷琳堡的志愿服务、国际项目和文化课程',
+    ar: 'شهادات اللغة الإنجليزية والإسبانية والعمل التطوعي في يكاترينبورغ والبرامج الدولية والدورات الثقافية',
+  },
   language: { en: 'Language', ru: 'Язык', es: 'Idioma', fr: 'Langue', zh: '语言', ar: 'اللغة' },
   patent_title: { en: 'Method for Determining the Thickness of a Flat Layer', ru: 'Способ определения толщины плоского слоя', es: 'Método para determinar el espesor de una capa plana', fr: 'Méthode de détermination de l’épaisseur d’une couche plane', zh: '确定平面层厚度的方法', ar: 'طريقة تحديد سمك طبقة مسطحة' },
   patent_eyebrow: { en: 'Patent No. 2620986 C1', ru: 'Патент № 2620986 C1', es: 'Patente nº 2620986 C1', fr: 'Brevet n° 2620986 C1', zh: '专利号 2620986 C1', ar: 'براءة الاختراع رقم 2620986 C1' },

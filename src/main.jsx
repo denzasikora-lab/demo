@@ -16,6 +16,7 @@ import {
   SegmentedButton,
 } from 'konsta/react';
 import { l_ } from './Localization';
+import { culturalDocuments } from './cultural';
 import './styles.css';
 
 const languages = [
@@ -154,6 +155,12 @@ const certificates = [
         : '/demo/previews/certifications/KET.jpg',
 }));
 
+const sections = {
+  patent: { key: 'patent', documents: patentDocuments },
+  cert: { key: 'certificates', documents: certificates },
+  cultural: { key: 'cultural', documents: culturalDocuments },
+};
+
 function GlobeIcon() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="nav-icon">
@@ -201,7 +208,7 @@ function PreviewModal({ document, onClose, t }) {
             </Button>
           </div>
         </div>
-        <div className="preview-content">
+        <div className={document.cultural ? "preview-content cultural-preview" : "preview-content"}>
           {isPdf ? (
             <iframe title={`${t('preview')}: ${document.title}`} src={document.source} />
           ) : (
@@ -234,13 +241,14 @@ const GlassListItem = React.forwardRef(function GlassListItem(props, ref) {
   return <Glass component="li" ref={ref} {...props} />;
 });
 
-function DocumentListItem({ document, onPreview, onCopy, t }) {
+function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
   const title = document.titleKey ? t(document.titleKey) : document.title;
   const subtitle = document.subtitleKey ? t(document.subtitleKey) : document.subtitle;
-  const text = document.textKey ? t(document.textKey) : document.text || t('certificate_file');
+  const text = document.textKey ? t(document.textKey) : document.description?.[lz] ?? t('certificate_file');
   const copyUrl = document.verificationUrl || new URL(document.source, window.location.origin).href;
-  const isPublicationLink = document.textKey === 'publication_link' || document.kind === 'DOI';
-  const activateSource = () => isPublicationLink
+  const isExternalLink = document.textKey === 'publication_link' || document.kind === 'DOI' ||
+    (document.cultural && document.verificationUrl);
+  const activateSource = () => isExternalLink
     ? window.open(copyUrl, '_blank', 'noopener,noreferrer')
     : onCopy(copyUrl);
   const showFullUrl = document.id.startsWith('nasa-open-science') || document.kind === 'DOI';
@@ -261,12 +269,13 @@ function DocumentListItem({ document, onPreview, onCopy, t }) {
       dividers
       chevronMaterial={false}
       className="document-list-item cursor-pointer"
+      innerClassName={document.cultural ? "min-w-0" : undefined}
       title={title}
       subtitle={subtitle}
       text={text}
       footer={
         <span
-          role={isPublicationLink ? 'link' : 'button'}
+          role={isExternalLink ? 'link' : 'button'}
           tabIndex={0}
           className={`document-source${showFullUrl ? ' document-source-full' : ''}`}
           title={copyUrl}
@@ -289,7 +298,7 @@ function DocumentListItem({ document, onPreview, onCopy, t }) {
         <span
           role="button"
           tabIndex={0}
-          className="document-thumbnail"
+          className={document.cultural ? "document-thumbnail cultural-thumbnail" : "document-thumbnail"}
           aria-label={`${t('preview')}: ${title}`}
           onClick={(event) => {
             event.stopPropagation();
@@ -303,7 +312,7 @@ function DocumentListItem({ document, onPreview, onCopy, t }) {
             open();
           }}
         >
-          <img src={document.preview} alt="" />
+          <img src={document.thumbnail ?? document.preview} alt="" />
           <span>{document.kind}</span>
         </span>
       }
@@ -324,10 +333,12 @@ function AppContent() {
   const [lz, setLz] = useState('en');
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [notificationOpened, setNotificationOpened] = useState(false);
-  const section = window.location.pathname.replace(/\/$/, '').endsWith('/cert') ? 'cert' : 'patent';
-  const t = (key) => l_[key]?.[lz] ?? l_[key]?.en ?? key;
-  const documents = section === 'cert' ? certificates : patentDocuments;
-  const pageTitle = section === 'cert' ? t('certificates_title') : t('patent_title');
+  const route = window.location.pathname.replace(/\/(?:index\.html)?$/, '').split('/').pop();
+  const section = Object.hasOwn(sections, route) ? route : 'patent';
+  const { key, documents } = sections[section];
+  const t = (name) => l_[name]?.[lz] ?? l_[name]?.en ?? name;
+  const pageTitle = t(`${key}_title`);
+  const navbarTitle = section === 'cultural' ? t('nav_cultural') : pageTitle;
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem('demo-language');
@@ -335,6 +346,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
+    document.documentElement.lang = lz;
     window.localStorage.setItem('demo-language', lz);
   }, [lz]);
 
@@ -375,7 +387,9 @@ function AppContent() {
               <GlobeIcon />
             </button>
           }
-          title={pageTitle.length > 24 ? `${pageTitle.slice(0, 24)}..` : pageTitle}
+          title={navbarTitle.length > 24 ? `${navbarTitle.slice(0, 24)}..` : navbarTitle}
+          titleClassName="navbar-heading"
+          subtitleClassName="navbar-subtitle"
           subtitle={<span onClick={copyToClipboard}>{t('copy_link')}</span>}
           style={{ letterSpacing: '-0.5px', fontSize: '8px' }}
           className="cursor-pointer text-sm patent-navbar"
@@ -391,9 +405,9 @@ function AppContent() {
 
         <header className="hero">
           <Glass className="hero-glass rounded-3xl p-6 sm:p-9">
-            <p className="eyebrow">{section === 'cert' ? t('certificates_eyebrow') : t('patent_eyebrow')}</p>
+            <p className="eyebrow">{t(`${key}_eyebrow`)}</p>
             <h1>{pageTitle}</h1>
-            <p className="hero-description">{section === 'cert' ? t('certificates_description') : t('patent_description')}</p>
+            <p className="hero-description">{t(`${key}_description`)}</p>
             <Button clear rounded className="copy-link" onClick={copyToClipboard}>
               <CopyIcon />
               {t('copy_link')}
@@ -404,12 +418,18 @@ function AppContent() {
         <Block className="segment-block">
           <Glass className="rounded-2xl p-2">
             <Segmented strong rounded>
-              <SegmentedButton active={section === 'patent'} onClick={() => navigate('patent')}>
-                {t('nav_patent')}
-              </SegmentedButton>
-              <SegmentedButton active={section === 'cert'} onClick={() => navigate('cert')}>
-                {t('nav_certificates')}{' '}<sup className="segment-count">{certificates.length}</sup>
-              </SegmentedButton>
+              {Object.entries(sections).map(([target, tab]) => (
+                <SegmentedButton
+                  key={target}
+                  className="section-tab"
+                  active={section === target}
+                  aria-current={section === target ? 'page' : undefined}
+                  onClick={() => navigate(target)}
+                >
+                  {t(`nav_${tab.key}`)}
+                  {target !== 'patent' && <sup className="segment-count">{tab.documents.length}</sup>}
+                </SegmentedButton>
+              ))}
             </Segmented>
           </Glass>
         </Block>
@@ -417,9 +437,16 @@ function AppContent() {
         <BlockTitle className="documents-title">{t('materials')}</BlockTitle>
         <Block className="documents-block">
           <Glass highlight={false} className="documents-glass rounded-3xl">
-            <List strong inset dividers className="documents-list">
+            <List strong inset dividers className={section === 'cultural' ? "documents-list cultural-list" : "documents-list"}>
               {documents.map((document) => (
-                <DocumentListItem key={document.id} document={document} onPreview={setSelectedDocument} onCopy={copyToClipboard} t={t} />
+                <DocumentListItem
+                  key={document.id}
+                  document={document}
+                  onPreview={setSelectedDocument}
+                  onCopy={copyToClipboard}
+                  t={t}
+                  lz={lz}
+                />
               ))}
             </List>
           </Glass>
