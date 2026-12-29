@@ -117,7 +117,7 @@ const certificates = [
   ['reinforcement-learning', 'PDF', 'Reinforcement Learning', 'Stanford Online · Course certificate', 'Coursera_Stanford_Reinforcement_Learning.pdf', 'https://coursera.org/share/2643adfc072f53b5cb6c79f3332e009d', 'ml_certificate_text'],
   ['supervised-learning', 'PDF', 'Supervised Machine Learning', 'Stanford Online · Course certificate', 'Coursera_Stanford_Supervised_Machine_Learning.pdf', 'https://coursera.org/share/0d369ad646eff02cbcc59c3469bd0060', 'ml_certificate_text'],
   ['databricks', 'PDF', 'Databricks', 'Databricks Academy', 'Databricks_Generic_2206_3_1612960_1781711679.pdf', 'https://drive.google.com/file/d/1SDWbVwS-k0hSsUBzk3mZDEt-YUcOODa/view?usp=share_link'],
-  ['digital-competences', 'PDF', 'Digital Competences Report', 'Professional development', 'Digital_competences_report.pdf'],
+  ['digital-competences', 'PDF', 'Digital Skills Test Results', 'Europass · European Union · 5 Jul 2026', 'Digital_competences_report.pdf', undefined, 'europass_digital_skills_text'],
   ['ibm-workflows', 'PDF', 'Agentic AI and Agentic Workflows', 'IBM · Course', 'IBM_Agentic_AI_And_Agentic_Workflows_COURSE.pdf', 'https://coursera.org/verify/specialization/I0DR1TLA8G9M', 'agentic_course_text'],
   ['ibm-langchain', 'PDF', 'Agentic AI: LangChain and LangGraph', 'IBM · Course certificate', 'IBM_Agentic_AI_LangChain_LangGraph.pdf', 'https://coursera.org/share/289f0e4826d000f8c7ce42c5a40b990f', 'agentic_certificate_text'],
   ['ibm-frameworks', 'PDF', 'Agentic AI: LangGraph, CrewAI, AutoGen and BeeAI', 'IBM · Course certificate', 'IBM_Agentic_AI_LangGraph_CrewAI_AutoGen_BeeAI.pdf', 'https://coursera.org/share/b00cef55f4093bd0db44827bbccd9154', 'agentic_certificate_text'],
@@ -368,7 +368,7 @@ function AppContent() {
   const { key, documents } = sections[section];
   const t = (name) => l_[name]?.[lz] ?? l_[name]?.en ?? name;
   const pageTitle = t(`${key}_title`);
-  const navbarTitle = section === 'cultural' ? t('nav_cultural') : pageTitle;
+  const navbarTitle = section === 'cert' ? pageTitle : t(`nav_${key}`);
 
   useEffect(() => {
     const savedLanguage = window.localStorage.getItem('demo-language');
@@ -471,8 +471,8 @@ function AppContent() {
                   aria-current={section === target ? 'page' : undefined}
                   onClick={() => navigate(target)}
                 >
-                  {t(`nav_${tab.key}`)}
-                  {target !== 'patent' && <sup className="segment-count">{tab.documents.length}</sup>}
+                  <span className="section-label">{t(`nav_${tab.key}`)}</span>
+                  <sup className="segment-count">{tab.documents.length}</sup>
                 </SegmentedButton>
               ))}
             </Segmented>
