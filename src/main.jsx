@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   App,
@@ -35,7 +35,7 @@ const patentDocuments = [
     titleKey: 'patent_invention_title',
     subtitleKey: 'patent_invention_subtitle',
     textKey: 'patent_invention_text',
-    preview: '/demo/previews/patent-en-1.png',
+    thumbnail: '/demo/previews/patent-en-1-small.webp',
     source: '/demo/patents/Patent_2620986C1_en.pdf',
     filename: 'Patent_2620986C1_en.pdf',
   },
@@ -46,6 +46,7 @@ const patentDocuments = [
     subtitle: 'English certificate · 2620986',
     textKey: 'patent_certificate_text',
     preview: '/demo/previews/patent-certificate-en.webp',
+    thumbnail: '/demo/previews/patent-certificate-en-small.webp',
     source: '/demo/patents/BioTechPatent_en.png',
     filename: 'BioTechPatent_en.png',
   },
@@ -55,7 +56,7 @@ const patentDocuments = [
     titleKey: 'patent_original_title',
     subtitle: '2620986 C1',
     textKey: 'patent_original_text',
-    preview: '/demo/previews/patent-ru-1.png',
+    thumbnail: '/demo/previews/patent-ru-1-small.webp',
     source: '/demo/patents/Patent_2620986C1_ru.pdf',
     filename: 'Patent_2620986C1_ru.pdf',
   },
@@ -146,14 +147,10 @@ const certificates = [
   source: `/demo/certifications/${filename}`,
   verificationUrl,
   textKey,
-  preview:
-    kind === 'PDF'
-      ? `/demo/previews/certifications/${filename.replace(/\.pdf$/, '.png')}`
-        : id === 'microsoft-applied-skills' || id === 'nasa-space-apps-2026'
-          ? `/demo/certifications/${filename}`
-          : id === 'hugging-face-agents-fundamentals'
-            ? `/demo/certifications/${filename}`
-        : '/demo/previews/certifications/KET.jpg',
+  thumbnail: `/demo/previews/certifications/${filename.replace(/\.[^.]+$/, '.webp')}`,
+  preview: kind === 'PDF' && !['bioinformatics-linux', 'digital-competences'].includes(id)
+    ? `/demo/previews/pages/certifications/${filename.replace(/\.pdf$/, '.webp')}`
+    : undefined,
 }));
 
 const sections = {
@@ -181,8 +178,14 @@ function CopyIcon() {
 }
 
 function PreviewModal({ document, onClose, t }) {
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   if (!document) return null;
   const isPdf = document.kind === 'PDF';
+  const pagePreview = isPdf && Boolean(document.preview) && !failed;
+  const useFrame = isPdf && !pagePreview;
+  const previewTitle = `${t('preview')}: ${document.title}`;
 
   return (
     <div className="preview-backdrop" role="presentation" onMouseDown={onClose}>
@@ -199,6 +202,11 @@ function PreviewModal({ document, onClose, t }) {
             <h2 id="preview-title">{document.title}</h2>
           </div>
           <div className="preview-actions">
+            {pagePreview && (
+              <Button small rounded inline onClick={() => window.open(document.source, '_blank', 'noopener,noreferrer')}>
+                {t('open_pdf')}
+              </Button>
+            )}
             {!document.external && (
               <Button small rounded inline className="preview-download" onClick={() => downloadFile(document)}>
                 {document.kind === 'PDF' ? t('download_pdf') : t('download_image')}
@@ -209,16 +217,27 @@ function PreviewModal({ document, onClose, t }) {
             </Button>
           </div>
         </div>
-        <div className={document.cultural ? "preview-content cultural-preview" : "preview-content"}>
-          {isPdf ? (
-            <iframe title={`${t('preview')}: ${document.title}`} src={document.source} />
+        <div className="preview-content">
+          {!loaded && !useFrame && (
+            <img className="preview-placeholder" src={document.thumbnail ?? document.preview} alt="" />
+          )}
+          {useFrame ? (
+            <iframe title={previewTitle} src={document.source} />
           ) : (
             <img
-              src={document.preview}
-              alt={`${t('preview')}: ${document.title}`}
-              onError={({ currentTarget }) => {
-                if (currentTarget.getAttribute('src') !== document.source) {
-                  currentTarget.src = document.source;
+              className={pagePreview ? `pdf-preview${zoomed ? ' zoomed' : ''}` : 'image-preview'}
+              src={failed ? document.source : document.preview ?? document.source}
+              alt={previewTitle}
+              onLoad={() => setLoaded(true)}
+              onError={() => setFailed(true)}
+              onClick={pagePreview ? () => setZoomed(!zoomed) : undefined}
+              role={pagePreview ? 'button' : undefined}
+              tabIndex={pagePreview ? 0 : undefined}
+              aria-pressed={pagePreview ? zoomed : undefined}
+              onKeyDown={(event) => {
+                if (pagePreview && (event.key === 'Enter' || event.key === ' ')) {
+                  event.preventDefault();
+                  setZoomed(!zoomed);
                 }
               }}
             />
@@ -314,11 +333,16 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
             open();
           }}
         >
-          <img src={document.thumbnail ?? document.preview} alt="" />
+          <img src={document.thumbnail ?? document.preview} loading="lazy" decoding="async" alt="" />
           <span>{document.kind}</span>
         </span>
       }
       linkProps={{
+        onPointerEnter: () => {
+          if (document.external || !document.preview || !document.thumbnail) return;
+          const image = new Image();
+          image.src = document.preview;
+        },
         href: document.external ? document.source : '#preview',
         target: document.external ? '_blank' : undefined,
         rel: document.external ? 'noreferrer' : undefined,
@@ -331,12 +355,16 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
   );
 }
 
+function currentSection() {
+  const route = window.location.pathname.replace(/\/(?:index\.html)?$/, '').split('/').pop();
+  return Object.hasOwn(sections, route) ? route : 'patent';
+}
+
 function AppContent() {
+  const [section, setSection] = useState(currentSection);
   const [lz, setLz] = useState('en');
   const [selectedDocument, setSelectedDocument] = useState(null);
   const [notificationOpened, setNotificationOpened] = useState(false);
-  const route = window.location.pathname.replace(/\/(?:index\.html)?$/, '').split('/').pop();
-  const section = Object.hasOwn(sections, route) ? route : 'patent';
   const { key, documents } = sections[section];
   const t = (name) => l_[name]?.[lz] ?? l_[name]?.en ?? name;
   const pageTitle = t(`${key}_title`);
@@ -349,8 +377,9 @@ function AppContent() {
 
   useEffect(() => {
     document.documentElement.lang = lz;
+    document.title = section === 'cultural' ? `${t('nav_cultural')} | Egor Fedosov` : section === 'cert' ? pageTitle : 'Patent 2620986 C1';
     window.localStorage.setItem('demo-language', lz);
-  }, [lz]);
+  }, [lz, section, pageTitle]);
 
   useEffect(() => {
     if (!notificationOpened) return undefined;
@@ -358,11 +387,25 @@ function AppContent() {
     return () => window.clearTimeout(timeout);
   }, [notificationOpened]);
 
-  const shareUrl = useMemo(() => window.location.href, [section]);
-  const navigate = (target) => window.location.assign(`${import.meta.env.BASE_URL}${target}/`);
+  useEffect(() => {
+    const onPopState = () => {
+      setSection(currentSection());
+      setSelectedDocument(null);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = (target) => {
+    if (section !== target) {
+      window.history.pushState(null, '', `${import.meta.env.BASE_URL}${target}/`);
+      setSection(target);
+    }
+    window.document.querySelector('.patent-page').scrollTop = 0;
+  };
   const handleSetLz = (event) => setLz(event.target.value);
 
-  const copyToClipboard = async (value = shareUrl) => {
+  const copyToClipboard = async (value = window.location.href) => {
     try {
       await navigator.clipboard.writeText(value);
     } catch {
@@ -392,7 +435,7 @@ function AppContent() {
           title={navbarTitle.length > 24 ? `${navbarTitle.slice(0, 24)}..` : navbarTitle}
           titleClassName="navbar-heading"
           subtitleClassName="navbar-subtitle"
-          subtitle={<span onClick={copyToClipboard}>{t('copy_link')}</span>}
+          subtitle={<span onClick={() => copyToClipboard()}>{t('copy_link')}</span>}
           style={{ letterSpacing: '-0.5px', fontSize: '8px' }}
           className="cursor-pointer text-sm patent-navbar"
           centerTitle
@@ -410,7 +453,7 @@ function AppContent() {
             <p className="eyebrow">{t(`${key}_eyebrow`)}</p>
             <h1>{pageTitle}</h1>
             <p className="hero-description">{t(`${key}_description`)}</p>
-            <Button clear rounded className="copy-link" onClick={copyToClipboard}>
+            <Button clear rounded className="copy-link" onClick={() => copyToClipboard()}>
               <CopyIcon />
               {t('copy_link')}
             </Button>
@@ -467,7 +510,7 @@ function AppContent() {
         text={t('link_copied_description')}
         onClick={() => setNotificationOpened(false)}
       />
-      <PreviewModal document={selectedDocument} onClose={() => setSelectedDocument(null)} t={t} />
+      <PreviewModal key={selectedDocument?.id} document={selectedDocument} onClose={() => setSelectedDocument(null)} t={t} />
     </App>
   );
 }

@@ -210,6 +210,7 @@ export const culturalDocuments = [
   const source = document.source ?? `/demo/cultural/${document.filename}`;
   const preview = `/demo/previews/cultural/${id}`;
   const isBadge = extension === 'png' && !document.largePreview;
+  const hasPagePreview = extension === 'pdf' && !['strengths-assessment', 'urfu-english'].includes(id);
   return {
     ...document,
     cultural: true,
@@ -217,6 +218,7 @@ export const culturalDocuments = [
     kind: extension.toUpperCase(),
     source,
     thumbnail: document.thumbnail ?? (isBadge ? source : `${preview}.webp`),
-    preview: document.largePreview ? `${preview}-large.webp` : source,
+    preview: hasPagePreview ? `/demo/previews/pages/cultural/${id}.webp`
+      : document.largePreview ? `${preview}-large.webp` : undefined,
   };
 });

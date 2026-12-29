@@ -28,6 +28,7 @@ export const l_ = {
   preview: { en: 'Preview', ru: 'Предпросмотр', es: 'Vista previa', fr: 'Aperçu', zh: '预览', ar: 'معاينة' },
   close: { en: 'Close', ru: 'Закрыть', es: 'Cerrar', fr: 'Fermer', zh: '关闭', ar: 'إغلاق' },
   close_preview: { en: 'Close preview', ru: 'Закрыть предпросмотр', es: 'Cerrar vista previa', fr: 'Fermer l’aperçu', zh: '关闭预览', ar: 'إغلاق المعاينة' },
+  open_pdf: { en: 'Open PDF', ru: 'Открыть PDF', es: 'Abrir PDF', fr: 'Ouvrir le PDF', zh: '打开 PDF', ar: 'فتح PDF' },
   download_pdf: { en: 'Download PDF', ru: 'Скачать PDF', es: 'Descargar PDF', fr: 'Télécharger le PDF', zh: '下载 PDF', ar: 'تنزيل PDF' },
   download_image: { en: 'Download image', ru: 'Скачать изображение', es: 'Descargar imagen', fr: 'Télécharger l’image', zh: '下载图片', ar: 'تنزيل الصورة' },
   open: { en: 'Open', ru: 'Открыть', es: 'Abrir', fr: 'Ouvrir', zh: '打开', ar: 'فتح' },
