@@ -250,9 +250,8 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
   const isExternalLink = document.textKey === 'publication_link' || document.kind === 'DOI' ||
     (document.cultural && document.verificationUrl);
   const sourceUrls = document.doiUrl ? [document.doiUrl, copyUrl] : [copyUrl];
-  const opensLink = (url) => isExternalLink && url !== document.doiUrl;
-  const activateSource = (url) => opensLink(url)
-    ? window.open(url, '_blank', 'noopener,noreferrer')
+  const activateSource = (url) => isExternalLink
+    ? window.open(url === document.doiUrl ? `${url}?noredirect` : url, '_blank', 'noopener,noreferrer')
     : onCopy(url);
   const showFullUrl = document.id.startsWith('nasa-open-science') || document.kind === 'DOI';
 
@@ -278,10 +277,10 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
       footer={sourceUrls.map((url) => (
         <span
           key={url}
-          role={opensLink(url) ? 'link' : 'button'}
+          role={isExternalLink ? 'link' : 'button'}
           tabIndex={0}
           className={`document-source${showFullUrl ? ' document-source-full' : ''}`}
-          title={url === document.doiUrl ? t('copy_doi') : url}
+          title={url === document.doiUrl ? t('open_doi') : url}
           onClick={(event) => {
             event.stopPropagation();
             event.preventDefault();
@@ -295,12 +294,6 @@ function DocumentListItem({ document, onPreview, onCopy, t, lz }) {
           }}
         >
           {showFullUrl || url.length <= 58 ? url : `${url.slice(0, 56)}..`}
-          {url === document.doiUrl && (
-            <span className="doi-copy-label">
-              <CopyIcon />
-              {t('copy_doi')}
-            </span>
-          )}
         </span>
       ))}
       media={

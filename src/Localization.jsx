@@ -20,7 +20,7 @@ export const l_ = {
   certificates_eyebrow: { en: 'Professional learning', ru: 'Профессиональное обучение', es: 'Aprendizaje profesional', fr: 'Formation professionnelle', zh: '专业学习', ar: 'التعلم المهني' },
   certificates_description: { en: 'Course certificates and professional development records.', ru: 'Сертификаты курсов и документы о профессиональном развитии.', es: 'Certificados de cursos y registros de desarrollo profesional.', fr: 'Certificats de cours et attestations de développement professionnel.', zh: '课程证书和专业发展记录。', ar: 'شهادات الدورات وسجلات التطوير المهني.' },
   materials: { en: 'Materials', ru: 'Материалы', es: 'Materiales', fr: 'Documents', zh: '材料', ar: 'المواد' },
-  copy_doi: { en: 'Copy DOI', ru: 'Скопировать DOI', es: 'Copiar DOI', fr: 'Copier le DOI', zh: '复制 DOI', ar: 'نسخ DOI' },
+  open_doi: { en: 'Open DOI record', ru: 'Открыть запись DOI', es: 'Abrir registro DOI', fr: 'Ouvrir la fiche DOI', zh: '打开 DOI 记录', ar: 'فتح سجل DOI' },
   copy_link: { en: 'Copy link', ru: 'Скопировать ссылку', es: 'Copiar enlace', fr: 'Copier le lien', zh: '复制链接', ar: 'نسخ الرابط' },
   link_copied: { en: 'Link copied', ru: 'Ссылка скопирована', es: 'Enlace copiado', fr: 'Lien copié', zh: '链接已复制', ar: 'تم نسخ الرابط' },
   link_copied_description: { en: 'The direct document link is ready to paste.', ru: 'Прямая ссылка на документ готова к вставке.', es: 'El enlace directo al documento está listo para pegar.', fr: 'Le lien direct vers le document est prêt à être collé.', zh: '文档直链已复制，可以粘贴。', ar: 'رابط المستند المباشر جاهز للصق.' },
