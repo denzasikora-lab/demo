@@ -44,7 +44,7 @@ const patentDocuments = [
     titleKey: 'patent_certificate_title',
     subtitle: 'English certificate · 2620986',
     textKey: 'patent_certificate_text',
-    preview: '/demo/patents/BioTechPatent_en.png',
+    preview: '/demo/previews/patent-certificate-en.webp',
     source: '/demo/patents/BioTechPatent_en.png',
     filename: 'BioTechPatent_en.png',
   },
@@ -86,6 +86,16 @@ const patentDocuments = [
     textKey: 'hemangioma_model_text',
     preview: '/demo/previews/publication-record.svg',
     source: 'https://scholar.google.com/citations?user=KNHlJ94AAAAJ',
+    external: true,
+  },
+  {
+    id: 'grail',
+    kind: 'DOI',
+    title: 'GRAIL: Compact Multimodal Similarities for Astronomy Citation Linking',
+    subtitle: 'Egor Fedosov · WASP 2026 · ACL Anthology',
+    textKey: 'grail_text',
+    preview: '/demo/previews/publication-record.svg',
+    source: 'https://doi.org/10.18653/2026.wasp-1.11',
     external: true,
   },
 ];
@@ -195,7 +205,15 @@ function PreviewModal({ document, onClose, t }) {
           {isPdf ? (
             <iframe title={`${t('preview')}: ${document.title}`} src={document.source} />
           ) : (
-            <img src={document.source} alt={`${t('preview')}: ${document.title}`} />
+            <img
+              src={document.preview}
+              alt={`${t('preview')}: ${document.title}`}
+              onError={({ currentTarget }) => {
+                if (currentTarget.getAttribute('src') !== document.source) {
+                  currentTarget.src = document.source;
+                }
+              }}
+            />
           )}
         </div>
       </section>
@@ -221,11 +239,11 @@ function DocumentListItem({ document, onPreview, onCopy, t }) {
   const subtitle = document.subtitleKey ? t(document.subtitleKey) : document.subtitle;
   const text = document.textKey ? t(document.textKey) : document.text || t('certificate_file');
   const copyUrl = document.verificationUrl || new URL(document.source, window.location.origin).href;
-  const isPublicationLink = document.textKey === 'publication_link';
+  const isPublicationLink = document.textKey === 'publication_link' || document.kind === 'DOI';
   const activateSource = () => isPublicationLink
     ? window.open(copyUrl, '_blank', 'noopener,noreferrer')
     : onCopy(copyUrl);
-  const showFullUrl = document.id.startsWith('nasa-open-science');
+  const showFullUrl = document.id.startsWith('nasa-open-science') || document.kind === 'DOI';
   const copyUrlLabel = showFullUrl || copyUrl.length <= 58 ? copyUrl : `${copyUrl.slice(0, 56)}..`;
 
   const open = () => {
