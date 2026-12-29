@@ -94,7 +94,7 @@ const patentDocuments = [
     id: 'grail',
     kind: 'DOI',
     title: 'GRAIL: Compact Multimodal Similarities for Astronomy Citation Linking',
-    subtitle: 'Egor Fedosov · WASP 2026 · ACL Anthology',
+    subtitle: 'Egor Fedosov · WASP 2026 · ACL Anthology · AstroCLIMB (NASA ADS)',
     textKey: 'grail_text',
     preview: '/demo/previews/publication-record.svg',
     doiUrl: 'https://doi.org/10.18653/2026.wasp-1.11',
